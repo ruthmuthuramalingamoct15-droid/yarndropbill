@@ -205,6 +205,77 @@ button.main-btn { padding: 12px 24px; cursor: pointer; border: none; border-radi
 
 <script>
 let items = [];
+async function saveBillToDatabase() {
+
+    const customerData = document.getElementById("cust_box").value;
+
+    const invNo = document.getElementById("inv_no").value;
+
+    const total = document.getElementById("total_val").innerText;
+
+    const gst = document.getElementById("gst_val").innerText;
+
+    const subtotal = document.getElementById("sub_val").innerText;
+
+    if(items.length === 0) {
+        alert("Add products first");
+        return;
+    }
+
+    for(const item of items) {
+
+        const billData = {
+
+            bill_number: invNo,
+
+            customer_name: customerData,
+
+            customer_phone: "",
+
+            product_name: item.p,
+
+            quantity: item.q,
+
+            rate: item.pr,
+
+            subtotal: subtotal,
+
+            gst: gst,
+
+            total_amount: total,
+
+            payment_status: "Paid"
+        };
+
+        try {
+
+            const response = await fetch(
+                'http://127.0.0.1:5000/save_bill',
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(billData)
+                }
+            );
+
+            const result = await response.json();
+
+            console.log(result);
+
+        } catch(error) {
+
+            console.log(error);
+
+            alert("Database connection failed");
+        }
+    }
+
+    alert("Bill Saved Successfully");
+}    
 
 function printInvoice() {
     const invNo = document.getElementById("inv_no").value;
